@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2050 飲食革命 - 電子書</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --book-shadow: rgba(0, 0, 0, 0.15);
+            --primary-color: #2b7a4b;
+            --text-color: #2c3e50;
+            --page-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-color);
+        }
+
+        /* 標題與導覽列 */
+        header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        /* 電子書主容器 */
+        .book-container {
+            position: relative;
+            width: 450px;
+            height: 600px;
+            perspective: 1500px;
+            transition: transform 0.5s;
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        /* 書頁通用樣式 */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--page-bg);
+            padding: 40px 35px;
+            backface-visibility: hidden;
+            box-shadow: inset 3px 0 10px rgba(0,0,0,0.05), 0 5px 15px var(--book-shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow: hidden;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            box-shadow: inset -3px 0 10px rgba(0,0,0,0.05), 0 5px 15px var(--book-shadow);
+        }
+
+        /* 翻頁後的狀態 */
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* 內容排版 */
+        .cover {
+            background: linear-gradient(135deg, #1e5631 0%, #2b7a4b 100%);
+            color: #ffffff;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .cover h2 {
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            opacity: 0.9;
+        }
+
+        .cover h3 {
+            font-size: 2.2rem;
+            margin: 20px 0;
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        .cover .line {
+            width: 60px;
+            height: 4px;
+            background-color: #85e3a1;
+            margin: 15px auto;
+        }
+
+        .cover p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        h4 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e8ecef;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        p.intro {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            text-align: justify;
+            color: #555;
+        }
+
+        .content-text {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            text-align: justify;
+            margin-bottom: 15px;
+        }
+
+        .highlight-box {
+            background-color: #f0f7f2;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* 頁碼 */
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.8rem;
+            color: #999;
+        }
+        .front .page-number { right: 35px; }
+        .back .page-number { left: 35px; }
+
+        /* 控制按鈕 */
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #1e5631;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* 封底樣式 */
+        .back-cover {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>《2050 飲食革命》</h1>
+        <p>互動電子書試閱</p>
+    </header>
+
+    <div class="book-container">
+        <div class="book" id="book">
+            
+            <!-- 第一頁：封面與引言 -->
+            <div class="page" id="page1" style="z-index: 5;">
+                <div class="front cover">
+                    <h2>PART 02</h2>
+                    <h3>實驗室的盛宴</h3>
+                    <div class="line"></div>
+                    <p>當科技接管我們的餐盤</p>
+                </div>
+                <div class="back">
+                    <h4>引言</h4>
+                    <p class="intro">當傳統的放牧與耕作再也無法餵飽逼近百億的全球人口時，人類的糧食生產基地正悄悄從「農田」轉移到了「無塵室」。</p>
+                    <p class="intro">在這裡，沒有泥土的芬芳，也沒有牲畜的鳴叫，取而對之的是精密儀器的運轉聲與閃爍的 LED 燈光。科技，正為我們端出一場前所未有的盛宴。</p>
+                    <div class="page-number">1</div>
+                </div>
+            </div>
+
+            <!-- 第二頁：細胞培養肉 -->
+            <div class="page" id="page2" style="z-index: 4;">
+                <div class="front">
+                    <h4>一、跨越屠宰的蛋白質革命</h4>
+                    <p class="content-text">「如果我們只需要吃一塊牛排，為什麼要養一整頭牛？」這個曾經看似荒謬的問題，如今已成為食品科技界最核心的命題。</p>
+                    <p class="content-text">為了解決傳統畜牧業帶來的龐大碳排放、土地消耗與動物倫理爭議，科學家們開啟了<strong>「細胞培養肉（Cultured Meat）」</strong>的研發前線。</p>
+                    <p class="content-text">其原理是從健康的動物身上提取少量幹細胞，並將這些細胞置於富含營養液的生物反應器中。在精準控制的溫度與氧氣下，細胞會如同在動物體內一般自然增殖、分化成肌肉與脂肪組織。</p>
+                    <div class="page-number">2</div>
+                </div>
+                <div class="back">
+                    <div class="highlight-box">
+                        <strong>優勢與挑戰：</strong><br>
+                        細胞培養肉能大幅減少 90% 以上的土地與水資源消耗，同時杜絕了抗生素濫用與人畜共通傳染病的風險。然而，目前的挑戰在於如何降低昂貴的培養液成本，以及如何精準重現頂級肉品的油花與咬勁。
+                    </div>
+                    <div class="page-number">3</div>
+                </div>
+            </div>
+
+            <!-- 第三頁：3D列印食物 -->
+            <div class="page" id="page3" style="z-index: 3;">
+                <div class="front">
+                    <h4>二、舌尖上的像素</h4>
+                    <p class="content-text">如果說細胞培養肉解決了蛋白質的「來源」問題，那麼 3D 列印技術則解決了「口感與營養」的客製化需求。</p>
+                    <p class="content-text">未來的廚房裡，微波爐旁可能放著一台 3D 食物列印機。科學家利用植物性蛋白（如大豆、豌豆）或培養出的動物細胞作為「墨水」，透過層層堆疊的精確列印技術復刻食材。</p>
+                    <div class="page-number">4</div>
+                </div>
+                <div class="back">
+                    <p class="content-text"><strong>精準營養學的實踐：</strong></p>
+                    <p class="content-text">對於運動員，機器可以在列印過程中增加支鏈胺基酸；對於高齡者，則能印出易於吞嚥、卻依然保有真實肉類外觀與香氣的軟食品。3D 列印讓食物不再只是熱量，而是極致個人化的健康解方。</p>
+                    <div class="page-number">5</div>
+                </div>
+            </div>
+
+            <!-- 第四頁：垂直農場與結語 -->
+            <div class="page" id="page4" style="z-index: 2;">
+                <div class="front">
+                    <h4>三、摩天大樓裡的綠洲</h4>
+                    <p class="content-text">當氣候變遷導致極端天氣成為常態，傳統的看天吃飯已無法保證穩定的蔬果供應。於是，農業開始向上發展——走進了都市的摩天大樓與廢棄工廠。</p>
+                    <p class="content-text"><strong>垂直農場（Vertical Farming）</strong>透過無土水培或氣培技術，將農作物種植在層層堆疊的架子上。透過 AI 系統，每一株植物都能獲得最完美的光譜（紅色與藍色 LED 燈的精確配比）、濕度與營養。</p>
+                    <div class="page-number">6</div>
+                </div>
+                <div class="back">
+                    <h4>結語：科技是萬靈丹嗎？</h4>
+                    <p class="content-text">實驗室裡的這些創新技術，無疑為迫在眉睫的蛋白質危機與氣候困境提供了解答。然而，當我們的食物越來越「純淨」、越來越「精準」時，我們是否也在不知不覺中，失去了某些與大自然連結的本能？</p>
+                    <p class="content-text">這場科技盛宴的下一步，或許不是徹底拋棄自然，而是重新思考科技與自然共存的可能。</p>
+                    <div class="page-number">7</div>
+                </div>
+            </div>
+
+            <!-- 第五頁：封底 -->
+            <div class="page" id="page5" style="z-index: 1;">
+                <div class="front back-cover">
+                    <p>感謝閱讀</p>
+                    <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.6;">2050 Food Revolution Prototyping</p>
+                </div>
+                <div class="back">
+                    <!-- 留空或放置外部資訊 -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 導覽控制鈕 -->
+    <div class="controls">
+        <button id="prevBtn" disabled>上一頁</button>
+        <button id="nextBtn">下一頁</button>
+    </div>
+
+    <script>
+        const prevBtn = document.querySelector("#prevBtn");
+        const nextBtn = document.querySelector("#nextBtn");
+        const pages = document.querySelectorAll(".page");
+        
+        let currentState = 1;
+        const numOfPages = pages.length;
+        const maxState = numOfPages + 1;
+
+        // 初始化 Z-Index
+        function setupZIndex() {
+            for(let i = 0; i < pages.length; i++) {
+                pages[i].style.zIndex = pages.length - i;
+            }
+        }
+
+        function openBook() {
+            // 可擴充整體書本左右展開的特效
+        }
+
+        function closeBook(isAtStart) {
+            // 可擴充關書特效
+        }
+
+        function goNextPage() {
+            if(currentState < maxState) {
+                const currentPage = document.querySelector(`#page${currentState}`);
+                currentPage.classList.add("flipped");
+                // 翻過去後調低 z-index，避免擋住後面的頁面點擊
+                currentPage.style.zIndex = currentState; 
+                currentState++;
+                updateButtons();
+            }
+        }
+
+        function goPrevPage() {
+            if(currentState > 1) {
+                currentState--;
+                const prevPage = document.querySelector(`#page${currentState}`);
+                prevPage.classList.remove("flipped");
+                // 翻回來後回復原本的高 z-index
+                prevPage.style.zIndex = pages.length - currentState + 1;
+                updateButtons();
+            }
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = (currentState === 1);
+            nextBtn.disabled = (currentState === maxState);
+        }
+
+        // 綁定按鈕事件
+        nextBtn.addEventListener("click", goNextPage);
+        prevBtn.addEventListener("click", goPrevPage);
+
+        // 綁定點擊書頁本身也能翻頁的功能
+        pages.forEach((page, index) => {
+            page.addEventListener("click", (e) => {
+                // 點擊右半邊（front）就下一頁，點擊左半邊（back已旋轉）就上一頁
+                if (!page.classList.contains("flipped") && currentState === (index + 1)) {
+                    goNextPage();
+                } else if (page.classList.contains("flipped") && currentState === (index + 2)) {
+                    goPrevPage();
+                }
+            });
+        });
+
+        setupZIndex();
+    </script>
+</body>
+</html>
